@@ -20,6 +20,7 @@
     "kDOT": "[7]"
   };
 
+
   function pauseOtherAudio(active) {
     document.querySelectorAll("audio").forEach((audio) => {
       if (audio !== active) {
@@ -27,6 +28,7 @@
       }
     });
   }
+
 
   function makeAudio(src) {
     const audio = document.createElement("audio");
@@ -42,99 +44,164 @@
     return audio;
   }
 
+
+  function makeReferenceCard(title, src, type) {
+    const card = document.createElement("div");
+
+    card.className =
+      `reference-card reference-card-${type}`;
+
+    const heading = document.createElement("div");
+
+    heading.className = "reference-title";
+    heading.textContent = title;
+
+    card.append(
+      heading,
+      makeAudio(src)
+    );
+
+    return card;
+  }
+
+
   config.groups.forEach((group, idx) => {
+
+    if (!group.source) {
+      throw new Error(
+        `Missing source audio for Sample ${idx + 1}`
+      );
+    }
+
+    if (!group.reference) {
+      throw new Error(
+        `Missing target reference for Sample ${idx + 1}`
+      );
+    }
 
     const section = document.createElement("section");
     section.className = "case-section";
 
-    /*
-     * Header:
-     * keep only SAMPLE 1 / SAMPLE 2 / ...
-     * No "Conversion Example 1".
-     */
+
+    /* Sample header */
+
     const header = document.createElement("div");
-    header.className = "case-header compact-case-header";
+
+    header.className =
+      "case-header compact-case-header";
 
     const pill = document.createElement("div");
+
     pill.className = "case-index";
     pill.textContent = `Sample ${idx + 1}`;
 
     header.appendChild(pill);
 
-    /*
-     * Target reference
-     */
-    const referencePanel = document.createElement("div");
-    referencePanel.className = "reference-panel";
 
-    const refTitle = document.createElement("div");
-    refTitle.className = "reference-title";
-    refTitle.textContent = "Target Reference";
+    /* Source and target reference */
 
+    const referenceGrid =
+      document.createElement("div");
 
-    referencePanel.append(
-      refTitle,
-      makeAudio(group.reference)
+    referenceGrid.className = "reference-grid";
+
+    referenceGrid.append(
+      makeReferenceCard(
+        "Source Speech",
+        group.source,
+        "source"
+      ),
+      makeReferenceCard(
+        "Target Reference",
+        group.reference,
+        "target"
+      )
     );
 
-    /*
-     * Nine systems in one horizontal row.
-     */
-    const stripWrap = document.createElement("div");
-    stripWrap.className = "systems-strip-wrap";
 
-    const strip = document.createElement("div");
-    strip.className = "systems-strip";
+    /* Converted systems */
 
-    group.systems.forEach((system, systemIdx) => {
+    const systemsWrap =
+      document.createElement("div");
 
-      const isOurs = system.method === "Proposed";
+    systemsWrap.className =
+      "systems-strip-wrap";
 
-      const card = document.createElement("div");
-      card.className = `method-card theme-${systemIdx % 9}`;
+    const systems =
+      document.createElement("div");
 
-      if (isOurs) {
-        card.classList.add("proposed");
+    systems.className = "systems-strip";
+
+
+    group.systems.forEach(
+      (system, systemIdx) => {
+
+        const isOurs =
+          system.method === "Proposed";
+
+        const card =
+          document.createElement("div");
+
+        card.className =
+          `method-card theme-${systemIdx % 9}`;
+
+        if (isOurs) {
+          card.classList.add("proposed");
+        }
+
+
+        const head =
+          document.createElement("div");
+
+        head.className = "method-head";
+
+
+        const name =
+          document.createElement("span");
+
+        name.className = "method-name";
+
+        name.textContent =
+          isOurs
+            ? "Ours"
+            : system.method;
+
+        head.appendChild(name);
+
+
+        if (
+          !isOurs &&
+          citationMap[system.method]
+        ) {
+          const cite =
+            document.createElement("span");
+
+          cite.className = "citation-inline";
+
+          cite.textContent =
+            citationMap[system.method];
+
+          head.appendChild(cite);
+        }
+
+
+        card.append(
+          head,
+          makeAudio(system.audio)
+        );
+
+        systems.appendChild(card);
       }
+    );
 
-      const head = document.createElement("div");
-      head.className = "method-head";
 
-      const methodName = document.createElement("span");
-      methodName.className = "method-name";
-      methodName.textContent = isOurs ? "Ours" : system.method;
+    systemsWrap.appendChild(systems);
 
-      head.appendChild(methodName);
-
-      /*
-       * Citation immediately after the method name:
-       * FreeVC [1], kNN-VC [2], ...
-       *
-       * Ours has no citation.
-       */
-      if (!isOurs && citationMap[system.method]) {
-        const cite = document.createElement("span");
-        cite.className = "citation-inline";
-        cite.textContent = citationMap[system.method];
-        head.appendChild(cite);
-      }
-
-      const audio = makeAudio(system.audio);
-
-      card.append(
-        head,
-        audio
-      );
-
-      strip.appendChild(card);
-    });
-
-    stripWrap.appendChild(strip);
 
     section.append(
       header,
-      referencePanel,
-      stripWrap
+      referenceGrid,
+      systemsWrap
     );
 
     root.appendChild(section);

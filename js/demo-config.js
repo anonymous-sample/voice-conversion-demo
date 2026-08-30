@@ -41,7 +41,8 @@ window.DEMO_CONFIG = {
           "method": "Proposed",
           "audio": "audio/a_7d97693989c4244a14bd.wav"
         }
-      ]
+      ],
+      "source": "audio/source_1.wav"
     },
     {
       "gender": "Female -> Female",
@@ -83,7 +84,8 @@ window.DEMO_CONFIG = {
           "method": "Proposed",
           "audio": "audio/a_b34b670d6c948c04c6d5.wav"
         }
-      ]
+      ],
+      "source": "audio/source_2.wav"
     },
     {
       "gender": "Male -> Female",
@@ -125,7 +127,8 @@ window.DEMO_CONFIG = {
           "method": "Proposed",
           "audio": "audio/a_a20eccbcaf5a123011e6.wav"
         }
-      ]
+      ],
+      "source": "audio/source_3.wav"
     },
     {
       "gender": "Female -> Male",
@@ -167,7 +170,8 @@ window.DEMO_CONFIG = {
           "method": "Proposed",
           "audio": "audio/a_56010e29477b0ee2c19c.wav"
         }
-      ]
+      ],
+      "source": "audio/source_4.wav"
     }
   ]
 };
